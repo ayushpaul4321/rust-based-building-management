@@ -1,0 +1,18 @@
+# Rust
+/target/
+**/target/
+Cargo.lock
+
+# Environment
+.env
+
+# Kiro specs and configuration
+.kiro/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Building Management</title>
+    <link data-trunk rel="rust" data-wasm-opt="z"/>
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        /* Container with improved shadow and spacing */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Typography with better hierarchy */
+        h1 {
+            color: #2d3748;
+            margin-bottom: 35px;
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        h3 {
+            color: #2d3748;
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        /* Enhanced error message with better contrast (WCAG AA compliant) */
+        .error-message {
+            background-color: #fff5f5;
+            border: 2px solid #fc8181;
+            color: #c53030;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(252, 129, 129, 0.2);
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .dismiss-btn {
+            background: none;
+            border: none;
+            color: #c53030;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0 8px;
+            line-height: 1;
+            transition: color 0.2s, transform 0.2s;
+        }
+        
+        .dismiss-btn:hover {
+            color: #9b2c2c;
+            transform: scale(1.1);
+        }
+        
+        .dismiss-btn:focus {
+            outline: 2px solid #c53030;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+        
+        /* Filter section with improved visual design */
+        .filter-section {
+            margin-bottom: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .filter-section label {
+            font-weight: 600;
+            margin-right: 12px;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+        
+        .filter-section select {
+            padding: 10px 16px;
+            border: 2px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            min-width: 150px;
+        }
+        
+        .filter-section select:hover:not(:disabled) {
+            border-color: #667eea;
+        }
+        
+        .filter-section select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .filter-section select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Action buttons */
+        .actions {
+            margin-bottom: 24px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        button:focus {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+        
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.7;
+        }
+        
+        /* Create form with enhanced styling */
+        .create-form {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 28px;
+            border-radius: 8px;
+            margin-bottom: 32px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+            background-color: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .form-group input:hover:not(:disabled),
+        .form-group select:hover:not(:disabled),
+        .form-group textarea:hover:not(:disabled) {
+            border-color: #667eea;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .form-actions button:last-child {
+            background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+            box-shadow: 0 4px 6px rgba(113, 128, 150, 0.3);
+        }
+        
+        .form-actions button:last-child:hover:not(:disabled) {
+            box-shadow: 0 6px 12px rgba(113, 128, 150, 0.4);
+        }
+        
+        /* Loading indicator with animation */
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: #4a5568;
+            font-size: 1.1rem;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+        
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        /* Empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+            font-style: italic;
+            font-size: 1.1rem;
+        }
+        
+        /* Building list grid with improved responsiveness */
+        .building-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+        
+        /* Building cards with enhanced design */
+        .building-card {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 24px;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .building-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+        
+        .building-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+            border-color: #667eea;
+        }
+        
+        .building-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .building-card:focus-within {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+        
+        .building-details p {
+            margin: 10px 0;
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .building-details strong {
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        /* Responsive design for tablets */
+        @media (max-width: 1024px) {
+            .building-list {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            .container {
+                padding: 32px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Responsive design for mobile devices */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+            
+            .container {
+                padding: 20px;
+                border-radius: 8px;
+            }
+            
+            h1 {
+                font-size: 1.75rem;
+                margin-bottom: 24px;
+            }
+            
+            h2 {
+                font-size: 1.25rem;
+            }
+            
+            .building-list {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .filter-section {
+                padding: 16px;
+            }
+            
+            .filter-section label {
+                display: block;
+                margin-bottom: 8px;
+            }
+            
+            .filter-section select {
+                width: 100%;
+            }
+            
+            .create-form {
+                padding: 20px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .form-actions button {
+                width: 100%;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+        
+        /* Small mobile devices */
+        @media (max-width: 480px) {
+            .container {
+                padding: 16px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .building-card {
+                padding: 16px;
+            }
+        }
+        
+        /* High contrast mode support for accessibility */
+        @media (prefers-contrast: high) {
+            .container {
+                border: 2px solid #000;
+            }
+            
+            button {
+                border: 2px solid #000;
+            }
+            
+            .building-card {
+                border: 2px solid #000;
+            }
+        }
+        
+        /* Reduced motion support for accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Focus visible for keyboard navigation */
+        *:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+</body>
+</html>
